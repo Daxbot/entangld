@@ -218,6 +218,22 @@ describe("Local storage",()=>{
         });
     });
 
+    it("set() and push() beneath a function throw error",()=>{
+
+        let s=new Entangld();
+        let func=()=>({ "sub" : "path" });
+        s.set("a.b",func);
+
+        assert.throws(()=>s.set("a.b.sub",1), /Cannot set a\.b\.sub/);
+        assert.throws(()=>s.set("a.b.sub.deeper",1), /Cannot set a\.b\.sub\.deeper/);
+        assert.throws(()=>s.push("a.b.sub",1), /Cannot push a\.b\.sub/);
+        assert.deepStrictEqual(Object.keys(func), []);
+
+        // The function itself can still be replaced
+        s.set("a.b",{ "sub" : 2 });
+        return s.get("a.b.sub").then((val)=>assert.strictEqual(val,2));
+    });
+
     it("get() subpath below function returns properly",()=>{
 
         let s=new Entangld();
