@@ -221,6 +221,7 @@ Convenience method for set(path, o, "push").
 **Throws**:
 
 - <code>TypeError</code> if path is not a string.
+- <code>EntangldError</code> if path is beneath a function in this store.
 
 
 | Param | Type | Default | Description |
@@ -238,6 +239,7 @@ Set an object into the store
 **Throws**:
 
 - <code>TypeError</code> if path is not a string.
+- <code>EntangldError</code> if path is beneath a function in this store.
 
 
 | Param | Type | Default | Description |
