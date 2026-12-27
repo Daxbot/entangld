@@ -205,4 +205,46 @@ describe("Events",()=>{
         c.set("rubbish.bin","boot");
     });
 
+    it("set() with no_republish suppresses unchanged local events", ()=>{
+        const store = new Entangld();
+        const received = [];
+        store.subscribe("data", (path, val) => received.push(val));
+
+        store.set("data", true);
+        store.set("data", true, { no_republish: true });
+        store.set("data", true, "set", { no_republish: true });
+        store.set("data", true);
+        store.set("data", false, { no_republish: true });
+        store.set("data", false, { no_republish: true });
+
+        assert.deepStrictEqual(received, [true, true, false]);
+    });
+
+    it("set() with no_republish handles NaN and absent undefined paths", ()=>{
+        const store = new Entangld();
+        const received = [];
+        store.subscribe("metric", (path, val) => received.push(val));
+
+        store.set("metric", undefined, { no_republish: true });
+        store.set("metric", NaN, { no_republish: true });
+        store.set("metric", NaN, { no_republish: true });
+        store.set("metric", undefined, { no_republish: true });
+        store.set("metric", undefined, { no_republish: true });
+
+        assert.strictEqual(received.length, 2);
+        assert.ok(Number.isNaN(received[0]));
+        assert.strictEqual(received[1], undefined);
+    });
+
+    it("set() with no_republish propagates to remote stores", ()=>{
+        const received = [];
+        S.subscribe("a.flag", (path, val) => received.push(val));
+
+        S.set("a.flag", true);
+        S.set("a.flag", true, { no_republish: true });
+        S.set("a.flag", false, { no_republish: true });
+
+        assert.deepStrictEqual(received, [true, false]);
+    });
+
 });
